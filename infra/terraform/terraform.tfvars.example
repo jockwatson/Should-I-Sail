@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars (gitignored) and set your GCP project values.
+# NEVER put API keys here; populate secrets via `gcloud secrets versions add`.
+
+project_id         = "your-gcp-project-id"
+region             = "europe-west2"
+firestore_location = "eur3"
+service_name       = "should-i-sail"
+container_image    = "europe-west2-docker.pkg.dev/your-gcp-project-id/should-i-sail/app:latest"
+use_vertex_ai      = true
+enable_cloud_trace = true
+enable_cloud_dlp   = true
