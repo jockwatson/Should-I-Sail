@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Strictly isolate user profiles and favourite UK sailing locations to the owning Firebase Auth UID.
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /locations/{locationId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // Long-term PII-scrubbed sailing memories are written/read exclusively via Cloud Run Admin SDK.
+      match /memories/{memoryId} {
+        allow read, write: if false;
+      }
+    }
+
+    // Shared 24-hour upstream caches, UKHO tidal station catalog, and ADK session logs
+    // are strictly server-managed via Cloud Run Admin SDK (no direct client access).
+    match /cache_tides/{docId} {
+      allow read, write: if false;
+    }
+    match /cache_weather/{docId} {
+      allow read, write: if false;
+    }
+    match /cache_marine/{docId} {
+      allow read, write: if false;
+    }
+    match /tidal_stations/{docId} {
+      allow read, write: if false;
+    }
+    match /agent_sessions/{sessionId}/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
